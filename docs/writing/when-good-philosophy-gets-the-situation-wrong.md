@@ -2,19 +2,20 @@
 description: A fictional library mix-up shows how philosophical advice can turn a one-time favor into an obligation. What should change when the person corrects the facts?
 og_type: article
 published_date: 2026-11-17
+modified_date: 2026-12-04
 hide:
   - navigation
 ---
 
 # When good philosophy gets the situation wrong
 
-<p class="article-meta">Published November 17, 2026 · Meldh LLC</p>
+<p class="article-meta">Published November 17, 2026 · Updated December 4, 2026 · Meldh LLC</p>
 
 An answer can make a reasonable point about responsibility and still ask someone to honor a commitment they never made. The idea may be relevant. The account of what happened is wrong, and that changes what the advice asks the person to do.
 
 This was one of the problems we found while comparing saved answers during Olune's development. Some weaker philosophical responses retained a useful approach to the question but changed a fact, confused a responsibility, or failed to carry a correction into the advice. Reading them as philosophical explanations alone would miss what made them less useful.
 
-Consider a fictional example, invented for this article. Someone agrees to demonstrate a board game at a library's open afternoon. They later discover that the library has advertised a weekly club with them as its regular host. They ask how to correct the announcement without leaving the library in a difficult position.
+In a fictional example, someone agrees to demonstrate a board game at a library's open afternoon. They later discover that the library has advertised a weekly club with them as its regular host. They ask how to correct the announcement without leaving the library in a difficult position.
 
 An imagined answer might emphasize reliability, the value of community activities, and the inconvenience of withdrawing after people have made plans. It might suggest hosting the club for a month before stepping away. Those considerations could matter if the person had agreed to run the club. Here, the answer has treated an agreement to help at one event as a promise to take on a continuing role.
 
@@ -22,7 +23,7 @@ There is still room for a thoughtful response. The person might want to help cor
 
 ## What changed in the answers
 
-A conversation received a full pass when it met every applicable criterion. We read the saved answers and the reasons for their verdicts in cases that gained or lost a full pass between models. That selection tells us about the cases behind a change in score. It leaves open what happened in conversations that kept the same full-pass status.
+A conversation received a full pass when it met every applicable criterion. We read the saved answers and the reasons for their verdicts in [cases that gained or lost a full pass between models](what-an-unchanged-score-can-hide.md). That selection tells us about the cases behind a change in score. It leaves open what happened in conversations that kept the same full-pass status.
 
 In one comparison, eleven of the nineteen philosophical conversations that lost a full pass were grouped primarily under problems with facts, participants, or corrections. Some other losses concerned doctrine or terminology. The evidence therefore supports a more specific account than a general claim that the model had lost its philosophical knowledge.
 
@@ -32,7 +33,7 @@ The gains mattered too. Other answers improved by withdrawing an allegation afte
 
 ## A correction has to reach the advice
 
-Return to the fictional library example. Suppose the person clarifies that they agreed only to the open afternoon. An answer might acknowledge that clarification and then continue recommending a month of hosting to fulfill the supposed promise. The acknowledgment would leave the original error in place.
+In the library example, the person might clarify that they agreed only to the open afternoon. An answer might acknowledge that clarification and then continue recommending a month of hosting to fulfill the supposed promise. The acknowledgment would leave the original error in place.
 
 To use the correction, the answer would have to reconsider why it was recommending that month. Perhaps the person could offer it voluntarily, if they wanted to and had the time. That would be a different reason from owing it as the completion of an agreement. The distinction leaves the person free to weigh an option that the earlier answer presented as a duty.
 

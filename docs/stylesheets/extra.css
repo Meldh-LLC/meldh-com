@@ -39,10 +39,6 @@
   --md-code-fg-color: #f1ece3;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: var(--meldh-sans);
 }
@@ -54,19 +50,32 @@ body {
   color: var(--meldh-ink);
 }
 
-.md-header__title {
+.meldh-home {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding-inline: .5rem;
+  min-height: 2rem;
+}
+
+.meldh-home, .md-header__title {
   font-family: var(--meldh-serif);
   font-size: 1.05rem;
   letter-spacing: .02em;
 }
 
-.md-header__button.md-logo img {
+.meldh-home-mark img {
+  display: block;
   width: 1.8rem;
   height: 1.8rem;
 }
 
-[data-md-color-scheme="slate"] .md-header__button.md-logo img {
+[data-md-color-scheme="slate"] .meldh-home-mark img {
   filter: invert(94%) sepia(9%) saturate(217%) hue-rotate(352deg) brightness(103%) contrast(91%);
+}
+
+.md-header__option[hidden] {
+  display: none;
 }
 
 .md-search__form {
@@ -271,7 +280,7 @@ body:has(.article-meta) .md-typeset h1 {
 .meldh-feature {
   position: relative;
   max-width: 54rem;
-  padding: 1.2rem 1.4rem;
+  --card-padding: 1.2rem 1.4rem;
   border: 1px solid var(--meldh-line);
   background: var(--meldh-paper-raised);
 }
@@ -292,9 +301,15 @@ body:has(.article-meta) .md-typeset h1 {
   line-height: 1.18;
 }
 
-.meldh-feature h3 a {
+.md-typeset .meldh-feature-link {
+  display: block;
+  padding: var(--card-padding);
   color: var(--meldh-ink);
   text-decoration: none;
+}
+
+.meldh-feature-link:hover h3 {
+  color: var(--meldh-copper-dark);
 }
 
 .meldh-feature p {
@@ -360,13 +375,15 @@ body:has(.article-meta) .md-typeset h1 {
   }
 
   .meldh-hero {
-    padding: 1.4rem 0 2rem;
+    padding: .9rem 0 1rem;
   }
 
   .meldh-hero h1 {
+    margin-block: .4rem .65rem;
     font-size: 1.95rem;
   }
 
+  .md-header__title .md-header__ellipsis,
   .meldh-hero::after {
     display: none;
   }
@@ -379,7 +396,24 @@ body:has(.article-meta) .md-typeset h1 {
     margin-left: 0;
   }
 
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 0;
+    padding: .45rem .35rem;
+  }
+
+  .md-typeset table:not([class]) th {
+    letter-spacing: .015em;
+  }
+
+  .md-typeset__table {
+    max-width: 100%;
+    padding-inline: 0;
+  }
+
+  .meldh-section { padding-block: 1rem; }
+
   .meldh-section-heading {
+    margin-bottom: .65rem;
     display: block;
   }
 
@@ -389,7 +423,11 @@ body:has(.article-meta) .md-typeset h1 {
 
   .meldh-feature {
     margin-left: 0;
-    padding: 1.5rem;
+    --card-padding: .9rem 1rem;
+  }
+
+  .meldh-feature p {
+    margin: .45rem 0 0;
   }
 
   .meldh-principles {
@@ -406,13 +444,6 @@ body:has(.article-meta) .md-typeset h1 {
     border-top: 1px solid var(--meldh-line);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 
 .meldh-header-research {
   flex: none;
@@ -446,10 +477,15 @@ body:has(.article-meta) .md-typeset h1 {
   font-size: .73rem;
 }
 
-.md-header a:focus-visible, .md-header [role=button]:focus-visible,
+.md-header a:focus-visible, .md-header button:focus-visible, .md-header [role=button]:focus-visible,
 .md-footer a:focus-visible, .md-typeset a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
+}
+
+/* Align heading links with the section tracker just below the sticky header. */
+.md-typeset :is(h1, h2, h3, h4, h5, h6):target {
+  scroll-margin-top: 2.4rem;
 }
 
 .legacy-anchor {
@@ -467,6 +503,8 @@ body:has(.article-meta) .md-typeset h1 {
 }
 
 @media screen and (max-width: 76.234375em) {
+  .meldh-home-mark { display: none; }
+
   .md-nav--primary .md-nav__title[for="__drawer"] {
     background: var(--meldh-paper-raised);
     color: var(--meldh-ink);
@@ -494,6 +532,7 @@ body:has(.article-meta) .md-typeset h1 {
 }
 
 @media screen and (max-width: 22.5em) {
+  .md-header .md-header__title { margin-inline: 0; }
   .meldh-header-research { margin-inline: .1rem; }
   .md-content__inner:has(.meldh-hero) { padding-top: .45rem; }
   .meldh-hero { padding: .7rem 0 1rem; }
@@ -504,5 +543,5 @@ body:has(.article-meta) .md-typeset h1 {
   .meldh-section-heading h2 { margin-top: 0; }
   .meldh-feature h3 { font-size: 1.25rem; margin-block: .2rem .4rem; }
   .meldh-section { padding-block: 1rem; }
-  .meldh-feature { padding: .85rem; }
+  .meldh-feature { --card-padding: .85rem; }
 }

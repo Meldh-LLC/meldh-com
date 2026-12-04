@@ -29,7 +29,7 @@ def check_site(chromium, base, executable):
     page = browser.new_page(viewport={"width": 1440, "height": 960}, reduced_motion="reduce")
     try:
         page.goto(urljoin(base, "research/"))
-        articles = page.locator(".meldh-feature h3 a").evaluate_all("links => links.map(a => a.href)")
+        articles = page.locator(".meldh-feature-link").evaluate_all("links => links.map(a => a.href)")
         assert articles, "The Research archive is empty"
         sitemap = page.request.get(urljoin(base, "sitemap.xml"))
         assert sitemap.ok
@@ -47,11 +47,66 @@ def check_site(chromium, base, executable):
                 back = page.get_by_role("link", name="All research", exact=True)
                 expect(back).to_be_visible()
                 assert back.evaluate("link => link.href") == urljoin(base, "research/")
+        page.goto(base)
+        results = page.locator(".md-search__output")
+        assert results.evaluate("el => el.inert")
+        dark = page.get_by_role("button", name="Switch to dark mode")
+        dark.focus()
+        page.keyboard.press("Space")
+        light = page.get_by_role("button", name="Switch to light mode")
+        expect(light).to_be_focused()
+        page.reload()
+        light.focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("body")).to_have_attribute("data-md-color-scheme", "default")
+
         for width in (320, 390, 768, 1024, 1440):
             page.set_viewport_size({"width": width, "height": 800})
             for url in [base, urljoin(base, "research/"), *articles]:
                 page.goto(url)
                 assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), (url, width)
+        page.set_viewport_size({"width": 320, "height": 800})
+        for path in ("writing/qwen3-template-thinking/", "writing/why-we-chose-a-separate-perspectives-model-for-olune/"):
+            url = urljoin(base, path)
+            page.goto(url)
+            for table in page.locator("main table").all():
+                assert table.evaluate("""table => {
+                    const area = table.closest('.md-typeset__scrollwrap');
+                    return !area || area.scrollWidth <= area.clientWidth + 1;
+                }"""), url
+        page.get_by_role("link", name="Meldh home", exact=True).click()
+        expect(page).to_have_url(base)
+        page.goto(urljoin(base, "writing/qwen3-template-thinking/"))
+        page.get_by_role("link", name="Jump to the recommendations").click()
+        expect(page.locator("#recommendations")).to_be_in_viewport()
+        # Section tracking updates the URL after scrolling settles.
+        page.wait_for_timeout(600)
+        assert urlparse(page.url).fragment == "recommendations"
+        page.reload()
+        expect(page.locator("#recommendations")).to_be_in_viewport()
+        expect(page.locator(".md-header__title .md-header__ellipsis")).to_be_hidden()
+
+        # A copied heading address must survive the debounced section tracker.
+        qwen = urljoin(base, "writing/qwen3-template-thinking/")
+        fragment = "how-we-tested-answers-to-false-premises"
+        page.goto(qwen + "#" + fragment)
+        expect(page.locator("#" + fragment)).to_be_in_viewport()
+        page.wait_for_timeout(600)
+        assert urlparse(page.url).fragment == fragment
+        page.reload()
+        expect(page.locator("#" + fragment)).to_be_in_viewport()
+
+        # A reader can activate Skip and the shortcut without waiting between keys.
+        page.emulate_media(reduced_motion="no-preference")
+        page.goto("about:blank")
+        page.goto(qwen)
+        for key in ("Tab", "Enter", "Tab", "Tab", "Enter"):
+            page.keyboard.press(key)
+        expect(page.locator("#recommendations")).to_be_in_viewport()
+        page.wait_for_timeout(600)
+        assert urlparse(page.url).fragment == "recommendations"
+        page.emulate_media(reduced_motion="reduce")
+
         page.set_viewport_size({"width": 390, "height": 800})
         page.goto(base)
         page.keyboard.press("Tab")

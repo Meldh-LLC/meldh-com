@@ -7,8 +7,10 @@ function connectPanel(id, panel, breakpoint) {
   const desktop = window.matchMedia(breakpoint);
   panel.id = id + "-panel";
   trigger.setAttribute("aria-controls", panel.id);
+  const results = panel.querySelector(".md-search__output");
   function update() {
     panel.inert = !desktop.matches && !toggle.checked;
+    if (results) results.inert = !toggle.checked;
     trigger.setAttribute("aria-expanded", String(toggle.checked));
   }
 
@@ -75,6 +77,34 @@ function connectPanel(id, panel, breakpoint) {
 
 connectPanel("__drawer", document.querySelector(".md-sidebar--primary"), "(min-width: 76.25em)");
 connectPanel("__search", document.querySelector(".md-search"), "(min-width: 60em)");
+
+// Keep one native button focused while the theme updates its saved palette.
+function connectPalette(palette) {
+  if (!palette) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "md-header__button md-icon";
+  button.hidden = true;
+  palette.after(button);
+
+  function syncPaletteButton() {
+    const action = palette.querySelector("label:not([hidden])");
+    if (!action) return;
+    button.title = action.title;
+    button.setAttribute("aria-label", action.title);
+    button.replaceChildren(action.querySelector("svg").cloneNode(true));
+    if (!palette.hidden) palette.hidden = true;
+    button.hidden = false;
+  }
+
+  button.addEventListener("click", () => palette.querySelector("label:not([hidden])")?.click());
+  new MutationObserver(syncPaletteButton).observe(palette, {
+    subtree: true, attributes: true, attributeFilter: ["hidden"]
+  });
+  syncPaletteButton();
+}
+
+connectPalette(document.querySelector('form[data-md-component="palette"]'));
 
 // Skipping the header is a focus change. Keep it out of the theme's
 // fragment-navigation routine, which also closes an open drawer.

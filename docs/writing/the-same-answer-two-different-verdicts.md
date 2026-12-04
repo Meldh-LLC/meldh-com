@@ -10,7 +10,7 @@ hide:
 
 <p class="article-meta">Published December 4, 2026 · Meldh LLC</p>
 
-In the first evaluation, the final adjudicator gave the answers eight passes out of sixteen. In the second evaluation, the final count was six for those same answers. The answer text had not changed. Neither had the case files or the written standard used to judge them.
+In the first evaluation, the reviewer who settled the final verdicts gave the answers eight passes out of sixteen. In the second evaluation, the final count was six for those same answers. The answer text had not changed. Neither had the case files or the written standard used to judge them.
 
 This happened during two successive comparisons of model instructions in Olune's development. Each tested a revision against the existing configuration as a common baseline. The baseline responses matched exactly across the two runs, but the final judgments did not. The lower score described a change in how the answers were judged, although it could easily have been read as worse model performance.
 
@@ -66,6 +66,6 @@ These were known development cases, and the revision had been informed by earlie
 
 The evidence establishes that identical answers received inconsistent judgments and that reconciliation removed the revised prompt's apparent pass advantage. It does not tell us how often this happens across other tasks, how either configuration would perform on fresh cases, or whether every reconciled judgment was correct.
 
-If we revisit that choice, the record we need is the pair of answers, the requirement in dispute, and the reason for the final verdict. A later reader can then decide whether our correction was warranted.
+If we revisit that choice, the record we need is the pair of answers, the requirement in dispute, and the reason for the final verdict. Someone with access to that record can check whether our correction was warranted.
 
 This work is part of [Olune](https://olune.ai).

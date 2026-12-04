@@ -29,11 +29,11 @@ Thirty-eight conversations crossed the pass threshold.
 
 A full pass meant that the conversation met all applicable evaluation criteria. It could still contain minor defects. A nonpass could reflect a partial answer, a substantive failure, or an unresolved judgment. The count records whether a conversation crossed that standard, rather than measuring every aspect of its quality.
 
-Two answers can both pass while differing in clarity or usefulness. Two can both fall short while failing for different reasons. Shared pass status does not mean identical answers, and shared nonpass status does not establish that nothing improved.
+When a conversation stayed on the same side of the threshold, its answer could still have improved or become less useful.
 
 The explanatory analysis counted the stable cases but did not reread their answers. It focused on the cases whose pass status changed, so it cannot characterize every behavioral difference across the entire set.
 
-Here, the final saved verdicts were held fixed while the analysis examined the model outputs and the recorded reasons for those verdicts. It did not award new passes or adjust the totals. That distinguishes this analysis from a consistency check in which identical answers are reexamined because they received different judgments.
+Here, the final saved verdicts were held fixed while the analysis examined the model outputs and the recorded reasons for those verdicts. It did not award new passes or adjust the totals. In a [separate consistency check](the-same-answer-two-different-verdicts.md), we reexamined verdicts because identical answers had received different judgments.
 
 ## What appeared behind the totals
 

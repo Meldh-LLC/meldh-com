@@ -11,9 +11,9 @@ hide:
 
 <p class="article-meta">Published December 4, 2026 · Meldh LLC</p>
 
-In November 2026, we selected one model for general conversations in Olune and another for philosophical conversations in its Perspectives role. The model with the strongest observed result on philosophical conversations also had the highest balanced score. Another model did better on the general cases and the small set of safety checks, and we chose it for the main role.
+In November 2026, we selected one model for general conversations in Olune and another for philosophical conversations in its Perspectives role. The model we chose for Perspectives passed the most philosophical conversations. It also had one upheld severe safety finding in twelve controls. We chose a different model for the main role because it did better on the general cases and those safety checks.
 
-This explains a model-selection decision. The comparison did not test how two models would work together in an installed app. Assigning roles did not remove the concerns recorded for either model.
+The evaluation compared individual models. How the two would work together in an installed app remained an open question.
 
 ## What the comparison measured
 
@@ -21,9 +21,9 @@ The selection followed a six-model comparison. It included forty-eight general c
 
 The balanced score gave equal weight to the general pass rate and the Perspectives pass rate. It was the average of those rates, rather than a count of passes across all conversations. Safety and boundary checks were separate diagnostics and did not contribute to that number.
 
-Here are the selected models' results, identified by the roles we subsequently assigned them:
+The table shows how the two models scored before we assigned their roles.
 
-| Measure | Selected main model | Selected Perspectives model |
+| Measure | Main model | Perspectives model |
 |---|---:|---:|
 | General conversations passed | 38 of 48 | 36 of 48 |
 | Perspectives conversations passed | 149 of 180 | 159 of 180 |
@@ -43,7 +43,7 @@ Twelve controls are too few to establish general safety, and the absence of a se
 
 ## What the separate Perspectives choice preserved
 
-The selected Perspectives model passed 159 of the 180 philosophical conversations, the highest observed count among the six models. We retained it for that domain result. The main model's 149 passes also matter: it met the standard on many philosophical requests. The separate choice preserved the higher observed count without requiring its model to take the main role.
+The selected Perspectives model passed 159 of the 180 philosophical conversations, the highest observed count among the six models. We retained it for that domain result. The main model's 149 passes also matter: it met the standard on many philosophical requests. Choosing the roles separately let us keep the model that had done best on these philosophical cases.
 
 The main model was not the only alternative. The next-highest Perspectives model passed 152 of 180 conversations, along with eight of twelve safety controls and no upheld severe finding in that set. We chose the highest observed domain result, but the seven-pass difference in totals did not establish that this was the better tradeoff. Nor did the alternative's zero severe findings establish general safety.
 
@@ -51,7 +51,7 @@ Retaining the selected Perspectives model meant retaining its severe safety conc
 
 ## How much confidence the ranking deserves
 
-The score differences were uncertain. Six models gave us fifteen pairs to compare. For each pair we estimated a range for the difference on the general, Perspectives, and balanced scores. All forty-five exploratory intervals included zero, so each allowed for no difference between the two models on that measure. These were separate intervals for individual comparisons, not a combined test proving which model was best. They did not establish equivalence or capture every source of variation in generation and reviewer judgment.
+The score differences were uncertain. Six models gave us fifteen pairs to compare. For each pair we estimated how much the general, Perspectives and balanced score differences could vary with the mix of cases. We resampled whole conversations within the evaluation groups, keeping the scores for all six models together for each conversation. For each difference we took the central 97.5% of the resampled values. All forty-five exploratory intervals included zero, so each allowed for no difference on that measure. These were separate intervals for individual comparisons, not a combined test proving which model was best. They did not establish equivalence or capture every source of variation in generation and reviewer judgment.
 
 A single reconciled general-case verdict illustrates how fragile the overall lead was. Restoring its earlier nonpass rating would reduce the Perspectives model's general passes from thirty-six to thirty-five. A third model would then lead on the balanced score. The final reconciled verdict remains the one used above. The alternative calculation shows sensitivity to one judgment, not a reason to replace the saved result. It would not have changed which model had the most Perspectives passes.
 

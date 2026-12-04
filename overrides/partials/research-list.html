@@ -1,4 +1,4 @@
-{% set notes = pages | map(attribute="page") | selectattr("meta.published_date", "defined") | sort(attribute="meta.published_date", reverse=true) %}
+{% set notes = pages | map(attribute="page") | selectattr("meta.published_date", "defined") | sort(attribute="meta.published_date,meta.same_day_order", reverse=true) %}
 {% for note in notes %}
   {% if page.file.src_uri != "index.md" or loop.first %}
     {% set date = note.meta.published_date %}

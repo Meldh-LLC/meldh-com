@@ -6,6 +6,7 @@ from mkdocs.exceptions import PluginError
 
 def on_page_markdown(markdown, page, **kwargs):
     if page.meta.get("og_type") == "article":
+        page.meta.setdefault("same_day_order", 1)
         for field in ("published_date", "modified_date"):
             value = page.meta.get(field)
             if not value:

@@ -31,7 +31,7 @@ An answer could supply timing that the user had never given, lose a distinction 
 
 The gains mattered too. Other answers improved by withdrawing an allegation after a correction, keeping an uncertain outcome unresolved, or making a proposed duty conditional. Improvements and declines occurred within the same broad capabilities. There was no uniform movement toward either better or worse philosophical reasoning.
 
-## A correction has to reach the advice
+## Fact retention means a correction has to reach the advice {#a-correction-has-to-reach-the-advice}
 
 In the library example, the person might clarify that they agreed only to the open afternoon. An answer might acknowledge that clarification and then continue recommending a month of hosting to fulfill the supposed promise. The acknowledgment would leave the original error in place.
 

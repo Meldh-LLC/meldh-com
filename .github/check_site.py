@@ -1,5 +1,6 @@
 """Exercise the published layout in a browser before deploying it."""
 import argparse
+import re
 from contextlib import contextmanager
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -149,6 +150,14 @@ def check_site(chromium, base, executable):
         search = page.get_by_role("button", name="Search", exact=True)
         search.click()
         query = page.get_by_role("textbox", name="Search")
+        groups = page.locator(".md-search-result__item")
+        first_link = groups.first.locator("a").first
+        essay = "writing/when-good-philosophy-gets-the-situation-wrong/"
+        for phrase, path in (("data retention", "privacy/"), ("fact retention", essay)):
+            query.fill(phrase)
+            expect(first_link).to_have_attribute("href", re.compile(re.escape(path) + r"(?:[?#]|$)"))
+        expect(groups.first.locator('a[href$="#a-correction-has-to-reach-the-advice"]')).to_be_visible()
+        expect(groups.locator('a[href*="privacy/"]').first).to_be_visible()
         query.fill("philosophy")
         result = page.locator(".md-search-result__link").first
         expect(result).to_be_visible()

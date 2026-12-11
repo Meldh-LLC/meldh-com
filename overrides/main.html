@@ -81,3 +81,17 @@
     {% endif %}
   {% endif %}
 {% endblock %}
+
+{% block config %}
+  {{ super() }}
+  <script>
+    {
+      const element = document.getElementById("__config");
+      const config = JSON.parse(element.textContent);
+      const worker = new URL({{ 'javascripts/search.js' | url | tojson }}, document.baseURI);
+      worker.searchParams.set("advanced", new URL(config.search, document.baseURI).pathname);
+      config.search = worker.href;
+      element.textContent = JSON.stringify(config);
+    }
+  </script>
+{% endblock %}

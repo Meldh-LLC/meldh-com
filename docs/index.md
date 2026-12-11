@@ -42,7 +42,7 @@ hide:
 </section>
 
 <section class="meldh-contact" aria-label="Contact Meldh">
-  <p class="meldh-eyebrow">Contact</p>
+  <h2 id="contact" class="meldh-eyebrow">Contact</h2>
   <p>Questions about our work? Email <a href="mailto:contact@meldh.com">contact@meldh.com</a>.</p>
   <p><a href="https://olune.ai/">Olune</a></p>
 </section>

@@ -2,15 +2,16 @@
 description: The same answers earned eight passes in one evaluation and six in another. Two disputed cases changed how we judged a proposed revision to Olune’s instructions.
 og_type: article
 published_date: 2026-12-04
+modified_date: 2026-12-11
 hide:
   - navigation
 ---
 
 # The same answer, two different verdicts
 
-<p class="article-meta">Published December 4, 2026 · Meldh LLC</p>
+<p class="article-meta">Published December 4, 2026 · Updated December 11, 2026 · Meldh LLC</p>
 
-In the first evaluation, the reviewer who settled the final verdicts gave the answers eight passes out of sixteen. In the second evaluation, the final count was six for those same answers. The answer text had not changed. Neither had the case files or the written standard used to judge them.
+We evaluated the same sixteen conversations twice. Eight earned a full pass the first time and six the second. In both evaluations, the initial reviewers and the reviewer who settled the final verdicts were AI models from the same family. The answer text had not changed. Neither had the case files or the written standard used to judge them.
 
 This happened during two successive comparisons of model instructions in Olune's development. Each tested a revision against the existing configuration as a common baseline. The baseline responses matched exactly across the two runs, but the final judgments did not. The lower score described a change in how the answers were judged, although it could easily have been read as worse model performance.
 
@@ -44,7 +45,7 @@ We revised the instructions to help the model give practical advice it could sup
 
 In the later comparison's original scoring, the revised prompt passed seven of the sixteen main cases against six for the existing instructions. After reconciliation, both passed seven.
 
-The pairwise preferences remained different: the revised prompt's answer was preferred in seven cases, the existing prompt's in five, with four ties. Removing an inconsistent pass advantage did not erase those preferences.
+Reviewers preferred the answer produced under the revised instructions in seven cases and the answer produced under the existing instructions in five. The other four were ties. Removing an inconsistent pass advantage did not erase those preferences.
 
 Preference and a full pass answer different questions. Two answers can both meet the request, with one offering clearer or more useful reasoning. Two can also both fall short, while one is closer to what the user needs. A preference identifies the favored answer within a pair without establishing that it was adequate.
 
@@ -62,7 +63,7 @@ For future comparisons, retaining the answers, criteria, verdict reasons, and ca
 
 ## What the correction establishes
 
-These were known development cases, and the revision had been informed by earlier failures on them. The comparisons used one model and one sampled run per configuration in each comparison. Reviewers came from the same AI model family. The later reconciliation was retrospective, not a fresh blind trial or independent human validation. It checked disputed decisions and related judgments without conducting another complete blind review.
+These were known development cases, and the revision had been informed by earlier failures on them. In each comparison we tested one model, sampling its answers once under each configuration. The later reconciliation was retrospective, not a fresh blind trial or independent human validation. It checked disputed decisions and related judgments without conducting another complete blind review.
 
 The evidence establishes that identical answers received inconsistent judgments and that reconciliation removed the revised prompt's apparent pass advantage. It does not tell us how often this happens across other tasks, how either configuration would perform on fresh cases, or whether every reconciled judgment was correct.
 

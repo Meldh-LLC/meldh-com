@@ -25,6 +25,90 @@ def local_site(directory):
             worker.join()
 
 
+def check_copy(page):
+    # Capture the selection without writing to the system clipboard.
+    page.evaluate("""() => {
+        window.copied = [];
+        document.execCommand = command => {
+            if (command !== "copy") return false;
+            window.copied.push(getSelection().toString());
+            return true;
+        };
+        Object.defineProperty(navigator, "clipboard", {
+            value: { writeText: async text => window.copied.push(text) }
+        });
+    }""")
+    blocks = page.locator("main pre")
+    assert blocks.count() >= 2, "Missing Qwen code examples"
+    expect(page.locator("main [data-clipboard-target]")).to_have_count(blocks.count())
+    for index, block in enumerate(blocks.all(), 1):
+        button = block.locator("[data-clipboard-target]")
+        assert button.evaluate("""button => {
+            const targets = document.querySelectorAll(button.dataset.clipboardTarget);
+            return targets.length === 1 && targets[0] === button.closest("pre").querySelector("code");
+        }"""), f"Copy {index} must target just its own code block"
+        button.press("Enter")
+        captured = page.evaluate("window.copied.splice(0)")
+        notice = page.locator(".md-dialog__inner")
+        expect(notice).to_have_text("Copied to clipboard")
+        assert notice.evaluate("""el => getComputedStyle(el).color !==
+            getComputedStyle(el.closest('.md-dialog')).backgroundColor"""), "Invisible Copy notice"
+        expected = block.locator("code").text_content().removesuffix("\n")
+        assert len(captured) == 1 and captured[0].removesuffix("\n") == expected, f"Copy {index} selected the wrong text"
+
+
+def check_search(page, base):
+    page.goto(base)
+    page.get_by_role("button", name="Search", exact=True).click()
+    query = page.get_by_role("textbox", name="Search")
+    groups = page.locator(".md-search-result__item")
+    first_link = groups.first.locator("a").first
+    passage = groups.first.locator('a[href*="#"]:visible').first
+
+    def find(phrase, path, section=None):
+        # Consecutive queries can return the same page. Wait for the old list to clear.
+        query.fill("")
+        expect(groups).to_have_count(0, timeout=3000)
+        query.fill(phrase)
+        expect(first_link, phrase).to_have_attribute("href", re.compile(re.escape(path) + r"(?:[?#]|$)"), timeout=3000)
+        if section:
+            expect(passage, phrase).to_have_attribute("href", re.compile("#" + re.escape(section) + "$"), timeout=3000)
+
+    qwen = "writing/qwen3-template-thinking/"
+    perspectives = "writing/why-we-chose-a-separate-perspectives-model-for-olune/"
+    essay = "writing/when-good-philosophy-gets-the-situation-wrong/"
+    find("contact", "/", "contact")
+    destination = passage.evaluate("link => link.href")
+    query.press("Enter")
+    expect(page).to_have_url(destination)
+    page.goto(base)
+    page.get_by_role("button", name="Search", exact=True).click()
+    find("Can I quote your research?", "terms/", "published-material")
+    find("privacy contact", "privacy/", "changes-and-contact")
+    find("terms of service", "terms/")
+    find("how long is my data kept", "privacy/", "retention-and-deletion")
+    find("research articles", "research/")
+    find("response reports", "privacy/", "retention-and-deletion")
+    find("38 of 48", perspectives, "what-the-comparison-measured")
+    find("94/174", qwen)
+    find("ollama show <model> --template", qwen, "recommendations")
+    find("Can I quote this?", "terms/", "published-material")
+    find("how do I delete a report", "privacy/")
+    find("data retention", "privacy/", "retention-and-deletion")
+    find("fact retention", essay, "a-correction-has-to-reach-the-advice")
+    expect(groups.locator('a[href*="privacy/"]').first).to_be_visible()
+    for link in (first_link, passage):
+        page.keyboard.press("ArrowDown")
+        expect(link).to_be_focused()
+        expect(link).to_have_accessible_name(link.locator("h1, h2").inner_text())
+
+    query.focus()
+    find("philosophy", essay)
+    destination = first_link.evaluate("link => link.href")
+    first_link.click()
+    expect(page).to_have_url(destination)
+
+
 def check_site(chromium, base, executable):
     browser = chromium.launch(executable_path=executable)
     page = browser.new_page(viewport={"width": 1440, "height": 960}, reduced_motion="reduce")
@@ -108,6 +192,32 @@ def check_site(chromium, base, executable):
         assert urlparse(page.url).fragment == "recommendations"
         page.emulate_media(reduced_motion="reduce")
 
+        page.goto(qwen)
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
+        title = page.locator("main h1")
+        expect(title).to_be_in_viewport()
+        assert title.evaluate("""h => h.getBoundingClientRect().top >=
+            document.querySelector("header").getBoundingClientRect().bottom"""), "Header covers the title"
+        check_copy(page)
+
+        page.set_viewport_size({"width": 320, "height": 225})
+        page.goto(base)
+        search = page.get_by_role("button", name="Search", exact=True)
+        search.press("Enter")
+        expect(page.get_by_role("textbox", name="Search")).to_be_focused()
+        # The theme locks scrolling after the panel opens and restores it on close.
+        locked = page.locator("body[data-md-scrolllock]")
+        expect(locked).to_be_attached()
+        page.keyboard.press("Tab")
+        expect(locked).not_to_be_attached()
+        expect(search).to_have_attribute("aria-expanded", "false")
+        card = page.locator(".meldh-feature-link").first
+        expect(card).to_be_focused()
+        expect(card.locator("h3")).to_be_in_viewport()
+
         page.set_viewport_size({"width": 390, "height": 800})
         page.goto(base)
         page.keyboard.press("Tab")
@@ -146,24 +256,7 @@ def check_site(chromium, base, executable):
                 return top >= document.querySelector("header").getBoundingClientRect().bottom && top < innerHeight;
             }""", arg=fragment)
 
-        page.goto(base)
-        search = page.get_by_role("button", name="Search", exact=True)
-        search.click()
-        query = page.get_by_role("textbox", name="Search")
-        groups = page.locator(".md-search-result__item")
-        first_link = groups.first.locator("a").first
-        essay = "writing/when-good-philosophy-gets-the-situation-wrong/"
-        for phrase, path in (("data retention", "privacy/"), ("fact retention", essay)):
-            query.fill(phrase)
-            expect(first_link).to_have_attribute("href", re.compile(re.escape(path) + r"(?:[?#]|$)"))
-        expect(groups.first.locator('a[href$="#a-correction-has-to-reach-the-advice"]')).to_be_visible()
-        expect(groups.locator('a[href*="privacy/"]').first).to_be_visible()
-        query.fill("philosophy")
-        result = page.locator(".md-search-result__link").first
-        expect(result).to_be_visible()
-        destination = result.evaluate("link => link.href")
-        result.click()
-        expect(page).to_have_url(destination)
+        check_search(page, base)
     finally:
         browser.close()
 

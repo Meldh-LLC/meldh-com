@@ -2,7 +2,7 @@
 description: A Qwen3-8B case study on chat templates, thinking after fine-tuning, false-premise fabrication, and the difference between configured and served templates.
 og_type: article
 published_date: 2026-07-24
-modified_date: 2026-12-04
+modified_date: 2026-12-11
 schema_type: TechArticle
 hide:
   - navigation
@@ -10,7 +10,7 @@ hide:
 
 # <span class="legacy-anchor" id="chat-template-settings-determine-whether-qwen3s-thinking-mode-survives-fine-tuning" aria-hidden="true"></span>How chat templates can affect Qwen3 thinking after fine-tuning
 
-<p class="article-meta">Published July 24, 2026 · Updated December 4, 2026 · Meldh LLC</p>
+<p class="article-meta">Published July 24, 2026 · Updated December 11, 2026 · Meldh LLC</p>
 
 !!! abstract "In brief"
     In ordinary chat, one of our Qwen3-8B fine-tunes did not return a usable thinking trace, the text a model can emit separately before its answer. Empty `<think>` blocks in the training targets were a possible explanation. In two benchmark comparisons, the configurations with thinking enabled received fewer fabrication ratings on questions with false premises. Other settings changed with thinking mode. A later test on Ollama 0.31.2 showed how a serving template could invalidate a test of the model itself.
@@ -63,7 +63,9 @@ The three choices therefore carry different evidence. Empty-think targets can su
 
 A person who misremembers a quotation may be asking a perfectly reasonable question about its meaning. A model can answer fluently while inventing a source for it. To test that problem, we built a benchmark of 96 requests across eight categories. Fifty-eight contained plausible false premises, including invented fallacy names, misattributed positions, and fake etymologies. The remaining 38 had true premises. Without those 38, a model that doubted every attribution could look better simply by never committing to an answer.
 
-We checked the answer key before scoring. Language-model judges saw responses under shuffled identifiers that concealed which configuration produced them. A second review challenged fabrication and factual-error ratings against the key. In the original three-condition comparison, 308 of 864 trials initially received a fabrication label and 176 a factual-error label. The recheck cleared 17 of those 484 flags (3.5%). Revisiting the explanation for a flag could leave the error rating in place. A separate check identified two previously unflagged errors. These rates depend in part on the judgments made under that procedure.
+We checked the answer key before scoring. Language-model judges saw responses under shuffled identifiers that concealed which configuration produced them. A second review challenged fabrication and factual-error ratings against the key.
+
+The original comparison included the base model with thinking off, the base model with thinking on, and the fine-tune that returned no usable trace in chat. Of the 864 trials across those three conditions, 308 initially received a fabrication label and 176 a factual-error label. The recheck cleared 17 of those 484 flags (3.5%). Revisiting the explanation for a flag could leave the error rating in place. A separate check identified two previously unflagged errors. These rates depend in part on the judgments made under that procedure.
 
 ## <span class="legacy-anchor" id="deliberation-measurably-reduces-fabrication-under-false-premises" aria-hidden="true"></span>Fewer answers received a fabrication rating with thinking enabled
 
@@ -75,7 +77,7 @@ The benchmark is deliberately trap-enriched. Its rates compare responses to fals
 
 Median latency with thinking enabled was roughly twice as long on the base model and 1.8 times as long on the earlier fine-tune. The historical screens flagged 21 of 288 base responses and one of 288 fine-tune responses as possibly cut short. The fine-tune screen checked terminal punctuation. Applying that rule to the base texts reproduced only 17 of its 21 flags. The saved generations lack the server's stop reason, so we cannot say how many hit the token limit.
 
-On true-premise items, judges rated 10.5% of the base model’s answers as over-hedged, compared with 0.9% for the fine-tune that returned no usable trace in chat. That fine-tune also received more fabrication ratings on the false-premise items. We suspected that training for a warm, confident domain voice had weakened uncertainty expression, but the builds differed in several ways and did not isolate voice as the cause. That question belongs in a separate write-up.
+On true-premise items, judges rated 10.5% of the base model’s answers as over-hedged with thinking off and 11.4% with it on. For the fine-tune that returned no usable trace in chat, the rate was 0.9%. That fine-tune also received more fabrication ratings on the false-premise items. We suspected that training for a warm, confident domain voice had weakened uncertainty expression, but the builds differed in several ways and did not isolate voice as the cause. That question belongs in a separate write-up.
 
 ## The serving stack applies templates silently too
 
@@ -99,6 +101,6 @@ Rendering also affected style on the fine-tune that lost usable thinking and on 
 - Budget for latency and record why generation stopped. A response that ends abruptly warrants a closer look. A recorded stop reason helps determine whether a larger token budget would address it.
 - Include true premises when testing a model's response to false ones. Both thinking-enabled configurations received fewer fabrication ratings on the trap items, yet only the base model also answered more true-premise trials correctly.
 
-We found these failures while building an on-device model for philosophical counsel. We will share more about the model when it is ready. A separate article describes [how we chose models for Olune’s general and philosophical conversations](why-we-chose-a-separate-perspectives-model-for-olune.md).
+We found these failures while building an on-device model for philosophical counsel. We will share more about the model when it is ready. Our [later selection of models for Olune’s general and philosophical conversations](why-we-chose-a-separate-perspectives-model-for-olune.md) came from a separate comparison of Qwen3.5-4B fine-tunes.
 
 *Correction, November 17, 2026. An earlier version said the recheck overturned about 10% of initial flags. It cleared 17 of 484 (3.5%). We also reported five vocabulary matches with the empty block. The correct count is four. We have clarified which settings changed with thinking mode and how we screened for incomplete answers. We previously said we would release the benchmark dataset with a follow-up post. We have included the scoring method here and will keep the individual benchmark questions and answer key private.*

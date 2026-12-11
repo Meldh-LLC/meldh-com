@@ -45,6 +45,7 @@ extra:
 
 hooks:
   - hooks/articles.py
+  - hooks/search.py
 
 plugins:
   - search

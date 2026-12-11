@@ -493,6 +493,39 @@ body:has(.article-meta) .md-typeset h1 {
   scroll-margin-block-start: 4rem;
 }
 
+#main-content {
+  scroll-margin-block-start: 2.8rem;
+}
+
+.md-typeset pre:has(+ .meldh-code-hint:not([hidden])) {
+  margin-bottom: .2rem;
+}
+
+/* Leave room to scroll the final characters past the Copy button. */
+.md-typeset pre > code[aria-describedby^="meldh-code-hint-"] {
+  padding-inline-end: 2.4rem;
+}
+
+.meldh-code-hint {
+  color: var(--meldh-muted);
+  font-family: var(--meldh-sans);
+  font-size: .72rem;
+}
+
+.md-search__input,
+.md-search__suggest {
+  font-family: var(--meldh-sans);
+}
+
+.md-search__suggest {
+  clip-path: inset(0 2.2rem 0 0);
+}
+
+@media screen and (max-width: 59.984375em) {
+  /* Keep the expanding search overlay from widening the page on close. */
+  .md-header { overflow-x: clip; }
+}
+
 .md-search__input, .md-search__input + .md-search__icon {
   color: var(--meldh-ink);
 }
@@ -544,4 +577,13 @@ body:has(.article-meta) .md-typeset h1 {
   .meldh-feature h3 { font-size: 1.25rem; margin-block: .2rem .4rem; }
   .meldh-section { padding-block: 1rem; }
   .meldh-feature { --card-padding: .85rem; }
+}
+
+/* The confirmation uses the inverse of the article palette. */
+.md-dialog .md-dialog__inner.md-typeset {
+  color: var(--meldh-paper);
+}
+
+.meldh-at-heading .md-top:not(:focus) {
+  visibility: hidden;
 }

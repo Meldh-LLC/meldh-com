@@ -58,8 +58,10 @@ def check_copy(page):
 
 
 def check_search(page, base):
-    page.goto(base)
-    page.get_by_role("button", name="Search", exact=True).click()
+    def open_search():
+        page.goto(base)
+        page.get_by_role("button", name="Search", exact=True).click()
+
     query = page.get_by_role("textbox", name="Search")
     groups = page.locator(".md-search-result__item")
     first_link = groups.first.locator("a").first
@@ -77,12 +79,32 @@ def check_search(page, base):
     qwen = "writing/qwen3-template-thinking/"
     perspectives = "writing/why-we-chose-a-separate-perspectives-model-for-olune/"
     essay = "writing/when-good-philosophy-gets-the-situation-wrong/"
-    find("contact", "/", "contact")
-    destination = passage.evaluate("link => link.href")
-    query.press("Enter")
-    expect(page).to_have_url(destination)
-    page.goto(base)
-    page.get_by_role("button", name="Search", exact=True).click()
+    for case in (("contact", "/", "contact"), ("privacy requests", "privacy/", "changes-and-contact")):
+        open_search()
+        find(*case)
+        destination = passage.evaluate("link => link.href")
+        query.press("Enter")
+        expect(page).to_have_url(destination)
+
+    def marked_text(phrase):
+        open_search()
+        find(phrase, qwen)
+        query.press("Enter")
+        expect(page.locator("main mark[data-md-highlight]").first).to_be_attached()
+        # Bracket the highlights in a copy to check their boundaries in the article.
+        return page.locator("main").evaluate("""main => {
+            const copy = main.cloneNode(true);
+            for (const mark of copy.querySelectorAll("mark[data-md-highlight]"))
+                mark.replaceWith("[" + mark.textContent + "]");
+            return copy.textContent;
+        }""")
+
+    counts = marked_text("0 of 288")
+    assert "[0] of [288]" in counts, "Missing highlighted counts"
+    assert not re.search(r"\d\.\[|\]\.\d", counts), "Partial decimal or version highlight"
+    assert "[0.31.2]" in marked_text("0.31.2"), "Missing full version highlight"
+
+    open_search()
     find("Can I quote your research?", "terms/", "published-material")
     find("privacy contact", "privacy/", "changes-and-contact")
     find("terms of service", "terms/")

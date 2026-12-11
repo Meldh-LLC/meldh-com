@@ -102,7 +102,10 @@ function evaluate(section, query) {
   const heading = title.rank[0] && title.field.tokens.length === query.tokens.length;
   const phrase = Math.max(title.rank[0], best?.rank[0] || 0);
   const entireTitle = title.field.tokens.every(t => covered.has(t.key));
-  const contact = (query.keys.has("contact") || query.keys.has("support")) &&
+  // A privacy request belongs with the contact address. Leave matches for
+  // technical phrases such as "request information" ahead of this tie-break.
+  const privacyRequest = query.keys.has("privacy") && query.keys.has("request");
+  const contact = (privacyRequest || query.keys.has("contact") || query.keys.has("support")) &&
     section.title.tokens.some(t => t.key === "contact");
   const tier = heading ? 4 : phrase ? 3 : covered.size === query.keys.size ? 2 : 1;
   return {

@@ -230,9 +230,17 @@ if (article && new URLSearchParams(location.search).has("h")) {
     if (!marks.length) return;
     highlights.disconnect();
     for (const mark of marks) {
-      const left = mark.previousSibling?.textContent || "";
-      const right = mark.nextSibling?.textContent || "";
-      if (/[\p{L}\d]$/u.test(left) || /^[\p{L}\d]/u.test(right))
+      // Read across neighboring marks as well as plain text. A dot flanked
+      // by digits belongs to a decimal or version, not a sentence boundary.
+      const before = document.createRange();
+      before.selectNodeContents(mark.parentNode);
+      before.setEndBefore(mark);
+      const left = before.toString();
+      const value = mark.textContent;
+      const right = mark.parentNode.textContent.slice(left.length + value.length);
+      if (/[\p{L}\d]$/u.test(left) || /^[\p{L}\d]/u.test(right) ||
+          (/\d\.$/.test(left) && /^\d/.test(value)) ||
+          (/\d$/.test(value) && /^\.\d/.test(right)))
         mark.replaceWith(mark.textContent);
     }
   }

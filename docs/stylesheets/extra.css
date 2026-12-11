@@ -587,3 +587,30 @@ body:has(.article-meta) .md-typeset h1 {
 .meldh-at-heading .md-top:not(:focus) {
   visibility: hidden;
 }
+
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary :is(a, button, [role="button"]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+
+.md-top[hidden], .md-search__options button[hidden] {
+  display: none;
+}
+
+.md-search__form [role="button"]:focus-visible,
+.md-search__form button:focus-visible,
+.md-search-result__list summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+@media screen and (max-width: 59.984375em) {
+  .md-search__form label.md-search__icon,
+  .md-search__options button.md-search__icon {
+    box-sizing: content-box;
+    padding: .5rem;
+    margin: -.5rem;
+  }
+}

@@ -1,3 +1,77 @@
+function connectDrawer(panel, toggle, desktop) {
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "meldh-close-menu";
+  close.textContent = "Close menu";
+  panel.querySelector(".md-nav__title").after(close);
+  close.addEventListener("click", () => toggle.click());
+
+  const toc = panel.querySelector("#__toc");
+  const contents = panel.querySelector(".md-nav--secondary");
+  const open = panel.querySelector('.md-nav__link[for="__toc"]');
+  const back = contents?.querySelector('.md-nav__title[for="__toc"]');
+  let current = panel;
+
+  if (toc && contents && open && back) {
+    contents.id = "__drawer-contents";
+    open.setAttribute("aria-controls", contents.id);
+    open.setAttribute("aria-label", `${open.textContent.trim()} table of contents`);
+    back.setAttribute("aria-label", "Back to main menu from table of contents");
+    for (const label of [open, back]) {
+      label.setAttribute("role", "button");
+      label.tabIndex = 0;
+      label.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) label.click();
+      });
+    }
+
+    // The nested list shares its ancestors with the menu it covers.
+    const covered = [];
+    for (let node = contents; node !== panel; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && sibling !== toc) covered.push(sibling);
+      }
+    }
+    function syncContents() {
+      if (!toggle.checked || desktop.matches) toc.checked = false;
+      contents.inert = !toc.checked;
+      for (const item of covered) item.inert = toc.checked;
+      open.setAttribute("aria-expanded", String(toc.checked));
+      current = toc.checked ? contents : panel;
+    }
+    toc.addEventListener("change", () => {
+      syncContents();
+      (toc.checked ? back : open).focus({ preventScroll: true });
+    });
+    toggle.addEventListener("change", syncContents);
+    desktop.addEventListener("change", syncContents);
+    window.addEventListener("pageshow", syncContents);
+    syncContents();
+  }
+
+  document.addEventListener("keydown", event => {
+    if (desktop.matches || !toggle.checked || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (!event.repeat) (current === panel ? toggle : back).click();
+    } else if (event.key === "Tab") {
+      const links = [...current.querySelectorAll('a[href], button, [role="button"]')]
+        .filter(el => !el.closest("[inert]") && el.getClientRects().length);
+      const first = links[0], last = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
 // Material uses checkboxes for its responsive navigation and search panels.
 function connectPanel(id, panel, breakpoint) {
   const toggle = document.getElementById(id);
@@ -8,59 +82,68 @@ function connectPanel(id, panel, breakpoint) {
   panel.id = id + "-panel";
   trigger.setAttribute("aria-controls", panel.id);
   const results = panel.querySelector(".md-search__output");
+  // Hide the covered page from keyboard and screen-reader navigation.
+  // Keep Material's backdrop available for taps outside the drawer.
+  const covered = new Set();
+  function isolate(open) {
+    if (open) {
+      for (let node = panel; node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling === node || sibling.inert ||
+              sibling.matches(".md-overlay, .md-toggle, script, style, template")) continue;
+          sibling.inert = true;
+          covered.add(sibling);
+        }
+      }
+      panel.setAttribute("aria-modal", "true");
+    } else {
+      for (const sibling of covered) sibling.inert = false;
+      covered.clear();
+      panel.removeAttribute("aria-modal");
+    }
+  }
   function update() {
+    if (id === "__drawer") {
+      if (desktop.matches) {
+        panel.removeAttribute("role");
+        panel.removeAttribute("aria-label");
+      } else {
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-label", "Menu");
+      }
+    }
+    isolate(!desktop.matches && toggle.checked);
     panel.inert = !desktop.matches && !toggle.checked;
     if (results) results.inert = !toggle.checked;
     trigger.setAttribute("aria-expanded", String(toggle.checked));
   }
 
   trigger.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      event.stopPropagation();
       if (!event.repeat) trigger.click();
-    } else if (event.key === " ") {
-      event.preventDefault();
-    }
-  });
-  trigger.addEventListener("keyup", event => {
-    if (event.key === " ") {
-      event.preventDefault();
-      trigger.click();
     }
   });
 
+  let destination;
   if (id === "__drawer") {
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "meldh-close-menu";
-    close.textContent = "Close menu";
-    panel.querySelector(".md-nav__title").after(close);
-    close.addEventListener("click", () => toggle.click());
-    document.addEventListener("keydown", event => {
-      if (desktop.matches || !toggle.checked) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        toggle.click();
-      }
-      if (event.key === "Tab") {
-        const links = [...panel.querySelectorAll("a[href], button")].filter(el => el.getClientRects().length);
-        const first = links[0], last = links[links.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    });
+    connectDrawer(panel, toggle, desktop);
+    // A section choice continues at its heading. Cancellation returns to Menu.
+    panel.addEventListener("click", event => {
+      const link = event.target.closest("a[href^='#']");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      destination = document.getElementById(link.hash.slice(1));
+    }, true);
   }
 
   toggle.addEventListener("change", () => {
     update();
     if (desktop.matches) return;
     if (!toggle.checked) {
-      trigger.focus({ preventScroll: true });
+      if (destination) destination.tabIndex = -1;
+      (destination || trigger).focus({ preventScroll: true });
+      destination = null;
     } else if (id === "__drawer") {
       panel.querySelector(".meldh-close-menu").focus({ preventScroll: true });
     } else {
@@ -68,7 +151,12 @@ function connectPanel(id, panel, breakpoint) {
     }
   });
   desktop.addEventListener("change", () => {
-    if (desktop.matches && toggle.checked) toggle.click();
+    if (desktop.matches && toggle.checked) {
+      // A focused input cannot reopen the results on the next focus event.
+      if (panel.contains(document.activeElement)) document.activeElement.blur();
+      toggle.click();
+    }
+    destination = null;
     update();
   });
   window.addEventListener("pageshow", update);
@@ -190,6 +278,74 @@ if (search) {
 
   // The theme replaces the results on each query, including collapsed hits.
   const list = search.querySelector(".md-search-result__list");
+  const clear = search.querySelector("button[type=reset]");
+  const close = search.querySelector("label.md-search__icon");
+  const mobile = matchMedia("(max-width: 59.984375em)");
+  const toggle = document.getElementById("__search");
+  function syncControls() {
+    clear.hidden = !toggle.checked || !input.value;
+    clear.tabIndex = input.value ? 0 : -1;
+    if (mobile.matches) {
+      close.setAttribute("role", "button");
+      close.setAttribute("aria-label", "Close search");
+      close.tabIndex = 0;
+    } else {
+      close.removeAttribute("role");
+      close.removeAttribute("aria-label");
+      close.removeAttribute("tabindex");
+    }
+  }
+  mobile.addEventListener("change", syncControls);
+  toggle.addEventListener("change", syncControls);
+  input.addEventListener("input", syncControls);
+  window.addEventListener("pageshow", syncControls);
+  syncControls();
+
+  // A native form reset skips the input event that updates the search worker.
+  input.form.addEventListener("submit", event => event.preventDefault());
+  input.form.addEventListener("reset", event => {
+    event.preventDefault();
+    input.value = "";
+    list.replaceChildren();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  });
+
+  search.addEventListener("keydown", event => {
+    if (!toggle.checked) return;
+    const key = event.key;
+    // Do not let the theme move focus to the input before Shift+Tab.
+    if (key === "Shift" || (event.target.matches("summary") && key === " ")) {
+      event.stopPropagation();
+      return;
+    }
+    // Material otherwise opens the previous top hit while results update.
+    if (event.target === input && key === "Enter" && !input.value.trim()) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else if (event.target === close && (key === "Enter" || key === " ")) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) toggle.click();
+    } else if (event.target === clear && (key === "Enter" || key === " ")) {
+      event.stopPropagation();
+    } else if (key === "Tab" && (input.value || event.shiftKey)) {
+      // Keep the normal exit at either end of the search controls.
+      // The theme assigns -1 to hits for arrow navigation. Include visible
+      // hits here too, skipping links inside collapsed result groups.
+      const items = [input, ...(mobile.matches ? [close] : []), clear,
+        ...list.querySelectorAll("a[href], summary")].filter(el =>
+          el.getClientRects().length && !el.matches("details:not([open]) a"));
+      const index = items.indexOf(event.target);
+      const next = items[index + (event.shiftKey ? -1 : 1)];
+      if (index >= 0 && next) {
+        event.preventDefault();
+        event.stopPropagation();
+        next.focus();
+      }
+    }
+  });
+
   function labelResults() {
     for (const link of list.querySelectorAll(".md-search-result__link")) {
       const heading = link.querySelector("h1, h2");
